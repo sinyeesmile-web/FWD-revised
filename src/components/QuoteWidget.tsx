@@ -24,6 +24,7 @@ export default function QuoteWidget({ onSuccess, setCurrentView, selectedPlanId,
   const [coverageAmount, setCoverageAmount] = useState<number>(200000);
   const [durationYears, setDurationYears] = useState<number>(10); // used as travel days if travel plan
   const [travelTier, setTravelTier] = useState<"basic" | "premium" | "elite">("premium");
+  const [destinationCountry, setDestinationCountry] = useState<string>("Japan");
 
   const [loading, setLoading] = useState(false);
   const [quoteResult, setQuoteResult] = useState<QuoteResponse | null>(null);
@@ -128,15 +129,24 @@ export default function QuoteWidget({ onSuccess, setCurrentView, selectedPlanId,
         const genderFactor = gender === "female" ? 0.9 : 1.1;
 
         if (selectedPlan === "travel") {
+          let destinationMultiplier = 1.0;
+          if (destinationCountry === "United States" || destinationCountry === "Worldwide") {
+            destinationMultiplier = 1.8;
+          } else if (destinationCountry === "Europe (Schengen)" || destinationCountry === "Australia" || destinationCountry === "Japan") {
+            destinationMultiplier = 1.4;
+          } else if (destinationCountry === "South Korea" || destinationCountry === "Taiwan") {
+            destinationMultiplier = 1.2;
+          }
           const dayRate = travelTier === "elite" ? 8 : travelTier === "premium" ? 5 : 3;
-          const calculatedPremium = dayRate * durationYears * ageFactor;
+          const calculatedPremium = dayRate * durationYears * ageFactor * destinationMultiplier;
           data = {
             success: true,
             premium: parseFloat(calculatedPremium.toFixed(2)),
             breakdown: {
               baseRate: dayRate,
               ageFactor,
-              plan: "travel"
+              plan: "travel",
+              destination: destinationCountry
             }
           };
         } else {
@@ -178,7 +188,9 @@ export default function QuoteWidget({ onSuccess, setCurrentView, selectedPlanId,
       id: "QT-" + Math.floor(100000 + Math.random() * 900000),
       planId: selectedPlan,
       planTitle: activePlan?.title || selectedPlan,
-      coverage: selectedPlan === "travel" ? "Multi-Trip Cover" : `$${coverageAmount.toLocaleString()}`,
+      coverage: selectedPlan === "travel" 
+        ? `${durationYears} days to ${destinationCountry}` 
+        : `S$${coverageAmount.toLocaleString()}`,
       premium: selectedPlan === "travel" ? quoteResult.premium : quoteResult.monthlyPremium,
       premiumType: selectedPlan === "travel" ? "total" : "monthly",
       date: new Date().toLocaleDateString(),
@@ -208,10 +220,10 @@ export default function QuoteWidget({ onSuccess, setCurrentView, selectedPlanId,
           ? (quoteResult?.premium || 50) 
           : (quoteResult?.annualPremium || 300),
         expiryDate: selectedPlan === "travel" 
-          ? `In ${durationYears} days` 
+          ? `${durationYears} days in ${destinationCountry}` 
           : `${new Date().getDate()} ${new Date().toLocaleString('default', { month: 'long' })} ${new Date().getFullYear() + 1}`,
         sumAssured: selectedPlan === "travel" 
-          ? "Multi-Trip Cover" 
+          ? "Single Trip Travel Cover" 
           : `S$${coverageAmount.toLocaleString()}`
       };
 
@@ -417,10 +429,33 @@ export default function QuoteWidget({ onSuccess, setCurrentView, selectedPlanId,
                 </div>
               )}
 
-              {step === 2 && (
+               {step === 2 && (
                 <div className="space-y-4">
                   {selectedPlan === "travel" ? (
                     <>
+                      <div>
+                        <label className="block text-xs font-bold text-on-surface-variant mb-1.5">
+                          Country Destination
+                        </label>
+                        <select
+                          value={destinationCountry}
+                          onChange={(e) => setDestinationCountry(e.target.value)}
+                          className="w-full border border-outline-variant rounded-lg px-3 py-2.5 text-xs font-medium focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none bg-white cursor-pointer"
+                        >
+                          <option value="Malaysia">Malaysia</option>
+                          <option value="Thailand">Thailand</option>
+                          <option value="Indonesia">Indonesia (Bali)</option>
+                          <option value="Japan">Japan</option>
+                          <option value="South Korea">South Korea</option>
+                          <option value="Australia">Australia</option>
+                          <option value="Taiwan">Taiwan</option>
+                          <option value="Vietnam">Vietnam</option>
+                          <option value="United States">United States</option>
+                          <option value="Europe (Schengen)">Europe (Schengen Area)</option>
+                          <option value="Worldwide">Worldwide (Other)</option>
+                        </select>
+                      </div>
+
                       <div>
                         <label className="block text-xs font-bold text-on-surface-variant mb-1.5">
                           Select Plan Category
@@ -445,19 +480,29 @@ export default function QuoteWidget({ onSuccess, setCurrentView, selectedPlanId,
 
                       <div>
                         <div className="flex justify-between text-xs font-bold text-on-surface-variant mb-1.5">
-                          <span>Trip Duration</span>
-                          <span className="text-primary">{durationYears} days</span>
+                          <span>Length of Stay</span>
+                          <span className="text-primary font-extrabold">{durationYears} days</span>
                         </div>
-                        <input
-                          type="range"
-                          min="3"
-                          max="90"
-                          value={durationYears}
-                          onChange={(e) => setDurationYears(parseInt(e.target.value))}
-                          className="w-full accent-primary-container"
-                        />
-                        <div className="flex justify-between text-[10px] text-outline">
-                          <span>3 days</span>
+                        <div className="flex gap-4 items-center">
+                          <input
+                            type="range"
+                            min="3"
+                            max="90"
+                            value={durationYears}
+                            onChange={(e) => setDurationYears(parseInt(e.target.value))}
+                            className="flex-1 accent-primary-container cursor-pointer"
+                          />
+                          <input
+                            type="number"
+                            min="3"
+                            max="90"
+                            value={durationYears}
+                            onChange={(e) => setDurationYears(Math.min(90, Math.max(3, parseInt(e.target.value) || 3)))}
+                            className="w-16 border border-outline-variant rounded-lg px-2 py-1.5 text-xs text-center focus:border-primary-container outline-none font-extrabold text-primary"
+                          />
+                        </div>
+                        <div className="flex justify-between text-[10px] text-outline mt-1">
+                          <span>3 days min</span>
                           <span>90 days max</span>
                         </div>
                       </div>
@@ -579,6 +624,18 @@ export default function QuoteWidget({ onSuccess, setCurrentView, selectedPlanId,
                           <span>Smoking Factor adjustment: {quoteResult.breakdown.smokerFactor}x</span>
                         </div>
                       )}
+                      {selectedPlan === "travel" && (
+                        <>
+                          <div className="flex items-center gap-1.5 text-on-surface-variant">
+                            <Check className="w-4 h-4 text-emerald-500 shrink-0" />
+                            <span>Destination: {destinationCountry}</span>
+                          </div>
+                          <div className="flex items-center gap-1.5 text-on-surface-variant">
+                            <Check className="w-4 h-4 text-emerald-500 shrink-0" />
+                            <span>Stay Duration: {durationYears} days</span>
+                          </div>
+                        </>
+                      )}
                     </div>
                   </div>
 
@@ -629,6 +686,18 @@ export default function QuoteWidget({ onSuccess, setCurrentView, selectedPlanId,
                       <span>Age & Gender:</span>
                       <span>{age} years ({gender})</span>
                     </div>
+                    {selectedPlan === "travel" && (
+                      <>
+                        <div className="flex justify-between text-on-surface-variant">
+                          <span>Destination:</span>
+                          <span className="font-semibold text-on-surface">{destinationCountry}</span>
+                        </div>
+                        <div className="flex justify-between text-on-surface-variant">
+                          <span>Length of Stay:</span>
+                          <span className="font-semibold text-on-surface">{durationYears} days</span>
+                        </div>
+                      </>
+                    )}
                     <div className="border-t border-outline-variant/30 pt-2 flex justify-between font-extrabold text-sm text-on-surface">
                       <span>Total Amount Due:</span>
                       <span className="text-primary text-base">

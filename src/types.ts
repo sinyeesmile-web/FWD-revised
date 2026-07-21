@@ -31,6 +31,7 @@ export interface QuoteResponse {
     baseRate?: number;
     days?: number;
     plan?: string;
+    destination?: string;
   };
 }
 
