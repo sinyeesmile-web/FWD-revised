@@ -1,0 +1,46 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  
+  --color-primary: #994700;
+  --color-primary-container: #e87722;
+  --color-fwd-orange-deep: #D66610;
+  --color-fwd-orange-tint: #FFF4EC;
+  --color-on-surface: #1b1c1c;
+  --color-on-surface-variant: #564337;
+  --color-surface: #fbf9f8;
+  --color-surface-white: #ffffff;
+  --color-outline: #8a7265;
+  --color-outline-variant: #ddc1b2;
+  --color-surface-container: #f0eded;
+  --color-surface-container-high: #eae8e7;
+  --color-surface-container-low: #f6f3f2;
+}
+
+/* Custom hero patterns */
+.hero-pattern {
+  background-color: #e87722;
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #fbf9f8;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #ddc1b2;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #8a7265;
+}
+

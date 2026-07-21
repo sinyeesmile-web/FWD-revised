@@ -1,0 +1,6 @@
+{
+  "name": "FWD Insurance Portal",
+  "description": "An interactive, beautiful customer portal for FWD Insurance Singapore featuring Quote Calculators, Claim Submission workflows, and Faith, the intelligent AI assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
