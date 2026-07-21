@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowRight, Phone, MessageSquare, ShieldAlert, Sparkles, CheckCircle, Info, Landmark, HelpCircle, X, ExternalLink } from "lucide-react";
+import { ArrowRight, Phone, MessageSquare, ShieldAlert, Sparkles, CheckCircle, Info, Landmark, HelpCircle, X, ExternalLink, Heart, Home, Car, Plane, FileText, ShieldCheck, Activity } from "lucide-react";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import CookieBanner from "./components/CookieBanner";
@@ -8,11 +8,17 @@ import ClaimsPortal from "./components/ClaimsPortal";
 import SupportPortal from "./components/SupportPortal";
 import PortalDashboard from "./components/PortalDashboard";
 import ChatFaith from "./components/ChatFaith";
+import { PlanType } from "./types";
 
 export default function App() {
   const [currentView, setCurrentView] = useState<string>("home");
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [notification, setNotification] = useState<string | null>(null);
+
+  // Quotes category & plan states
+  const [selectedQuoteCategory, setSelectedQuoteCategory] = useState<"life-health" | "home-maid" | "motor-car" | "travel">("life-health");
+  const [activePlanId, setActivePlanId] = useState<PlanType>("critical-illness");
+  const [triggerModalCounter, setTriggerModalCounter] = useState<number>(0);
 
   const showNotification = (msg: string) => {
     setNotification(msg);
@@ -49,67 +55,21 @@ export default function App() {
         {currentView === "home" && (
           <div className="space-y-0">
             {/* Hero Section */}
-            <section className="relative overflow-hidden hero-pattern min-h-[580px] flex items-center">
-              <div className="max-w-[1280px] mx-auto px-6 lg:px-20 w-full grid grid-cols-1 lg:grid-cols-2 gap-12 items-center py-16 relative z-10">
+            <section className="relative overflow-hidden hero-pattern min-h-[500px] flex items-center justify-center">
+              <div className="max-w-[1280px] mx-auto px-6 lg:px-20 w-full py-20 relative z-10 flex flex-col items-center text-center">
                 {/* Hero Content */}
-                <div className="text-white space-y-6">
+                <div className="text-white space-y-6 max-w-2xl">
                   <span className="bg-white/10 backdrop-blur-md text-[10px] font-extrabold tracking-wider uppercase px-3 py-1 rounded-full border border-white/10 inline-block">
                     FWD Singapore
                   </span>
                   <h1 className="text-4xl md:text-5xl font-extrabold leading-tight tracking-tight">
                     Celebrate living.<br />We’ve got your back.
                   </h1>
-                  <p className="text-sm md:text-base opacity-90 max-w-xl leading-relaxed">
+                  <p className="text-sm md:text-base opacity-90 leading-relaxed mx-auto">
                     We believe that insurance is a source of empowerment. Enjoy life and celebrate it – and if anything unexpected happens, have the confidence that we’ve got your back.
                   </p>
                   
-                  {/* Category Tags */}
-                  <div className="flex flex-wrap gap-2 pt-4">
-                    <button 
-                      onClick={() => {
-                        setCurrentView("quotes");
-                        window.scrollTo({ top: 0, behavior: "smooth" });
-                      }}
-                      className="bg-white/15 hover:bg-white/25 border border-white/10 px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer"
-                    >
-                      Life & Health
-                    </button>
-                    <button 
-                      onClick={() => {
-                        setCurrentView("portal");
-                        window.scrollTo({ top: 0, behavior: "smooth" });
-                      }}
-                      className="bg-white/15 hover:bg-white/25 border border-white/10 px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer"
-                    >
-                      Home & Maid
-                    </button>
-                    <button 
-                      onClick={() => {
-                        setCurrentView("quotes");
-                        window.scrollTo({ top: 0, behavior: "smooth" });
-                      }}
-                      className="bg-white/15 hover:bg-white/25 border border-white/10 px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer"
-                    >
-                      Motor & Car
-                    </button>
-                    <button 
-                      onClick={() => {
-                        setCurrentView("quotes");
-                        window.scrollTo({ top: 0, behavior: "smooth" });
-                      }}
-                      className="bg-white/15 hover:bg-white/25 border border-white/10 px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer"
-                    >
-                      Travel Cover
-                    </button>
-                  </div>
-                </div>
 
-                {/* Interactive Quote Widget */}
-                <div className="flex justify-center lg:justify-end">
-                  <QuoteWidget 
-                    onSuccess={(q) => showNotification(`Saved Quote ${q.id} to your Portal account!`)} 
-                    setCurrentView={setCurrentView}
-                  />
                 </div>
               </div>
 
@@ -386,34 +346,420 @@ export default function App() {
 
         {/* Dedicated Quotes View */}
         {currentView === "quotes" && (
-          <section className="py-16 max-w-[1280px] mx-auto px-6 lg:px-20">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 items-start">
-              <div className="lg:col-span-2 space-y-6">
-                <div className="bg-white rounded-2xl border border-outline-variant p-8 md:p-10 shadow-md space-y-6 text-left">
-                  <h2 className="text-2xl font-extrabold text-on-surface">Choose Your Assurance Plan</h2>
-                  <p className="text-xs md:text-sm text-on-surface-variant leading-relaxed">
-                    FWD Singapore offers customized, clear-cut insurance coverage. Adjust the sliders in the Trending Plans calculator widget to set your sum assured, policy length, and view premiums instantly.
-                  </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 text-xs">
-                    <div className="p-4 bg-fwd-orange-tint/50 border border-primary-container/10 rounded-xl space-y-2">
-                      <h4 className="font-bold text-primary text-sm">✓ Fast Claims Approval</h4>
-                      <p className="text-on-surface-variant">Claims are checked instantly via standard photo uploads.</p>
+          <section className="py-12 max-w-[1280px] mx-auto px-6 lg:px-20">
+            {/* Title & Introduction */}
+            <div className="text-center mb-10 space-y-3">
+              <span className="bg-primary-container/10 text-primary-container text-[11.5px] font-extrabold tracking-wider uppercase px-3.5 py-1 rounded-full border border-primary-container/10 inline-block">
+                Assurance Marketplace
+              </span>
+              <h2 className="text-3xl font-extrabold text-on-surface tracking-tight">
+                Choose Your Assurance Plan
+              </h2>
+              <p className="text-xs md:text-sm text-on-surface-variant max-w-2xl mx-auto leading-relaxed">
+                Explore our simple, modern protection products. Select a category below to see premium details, submit other claims, or calculate a customizable quote instantly.
+              </p>
+            </div>
+
+            {/* Interactive Category Selector Grid */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+              {[
+                { id: "life-health", label: "Life & Health", icon: Heart, desc: "CI & Life terms" },
+                { id: "home-maid", label: "Home & Maid", icon: Home, desc: "Property protection" },
+                { id: "motor-car", label: "Motor & Car", icon: Car, desc: "Vehicle cover" },
+                { id: "travel", label: "Travel Cover", icon: Plane, desc: "Worldwide insurance" },
+              ].map((cat) => {
+                const Icon = cat.icon;
+                const isSelected = selectedQuoteCategory === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    onClick={() => {
+                      setSelectedQuoteCategory(cat.id as any);
+                      if (cat.id === "life-health") {
+                        setActivePlanId("critical-illness");
+                      } else if (cat.id === "travel") {
+                        setActivePlanId("travel");
+                      }
+                    }}
+                    className={`p-5 rounded-2xl border text-left cursor-pointer transition-all duration-300 group flex flex-col justify-between h-[130px] ${
+                      isSelected
+                        ? "border-primary bg-fwd-orange-tint shadow-md"
+                        : "border-outline-variant/60 bg-white hover:border-primary-container hover:bg-fwd-orange-tint/10"
+                    }`}
+                  >
+                    <div className={`p-2 rounded-xl w-10 h-10 flex items-center justify-center transition-colors ${
+                      isSelected ? "bg-primary-container text-white" : "bg-surface-container-low text-primary group-hover:bg-primary-container group-hover:text-white"
+                    }`}>
+                      <Icon className="w-5 h-5 shrink-0" />
                     </div>
-                    <div className="p-4 bg-fwd-orange-tint/50 border border-primary-container/10 rounded-xl space-y-2">
-                      <h4 className="font-bold text-primary text-sm">✓ SDIC Protected</h4>
-                      <p className="text-on-surface-variant">Automatic sum coverage protection under statutory terms.</p>
+                    <div>
+                      <h4 className="font-bold text-xs text-on-surface block truncate">{cat.label}</h4>
+                      <p className="text-[10px] text-on-surface-variant opacity-80 block truncate mt-0.5">{cat.desc}</p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Main view content */}
+            <div className="space-y-6">
+              <div>
+                
+                {/* Category Details View */}
+                {selectedQuoteCategory === "life-health" && (
+                  <div className="bg-white rounded-2xl border border-outline-variant p-8 md:p-10 shadow-md space-y-6 text-left animate-in fade-in duration-300">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-fwd-orange-tint text-primary-container flex items-center justify-center">
+                        <Heart className="w-5 h-5 text-primary" />
+                      </div>
+                      <div>
+                        <span className="text-[10px] uppercase font-extrabold text-primary tracking-wider">Assurance Categories</span>
+                        <h3 className="text-xl font-extrabold text-on-surface">Life & Health Insurance</h3>
+                      </div>
+                    </div>
+                    
+                    <p className="text-xs md:text-sm text-on-surface-variant leading-relaxed">
+                      We offer simple, high-coverage plans designed to keep your family financially protected when illness strikes. Select a plan below and click **Get Quote** to calculate premium options instantly.
+                    </p>
+
+                    <div className="space-y-4 pt-2">
+                      <h4 className="font-bold text-xs text-on-surface uppercase tracking-wider">Available Life & Health Plans:</h4>
+                      <div className="space-y-4">
+                        {[
+                          { 
+                            id: "critical-illness", 
+                            title: "Critical Illness Insurance", 
+                            desc: "Comprehensive protection covering late-stage severe illnesses. Receive a full lump-sum payout to support your recovery and cover living expenses.",
+                            benefits: ["Up to S$300,000 lump sum payout", "No medical check-up required for selected limits", "Covers major critical illnesses"] 
+                          },
+                          { 
+                            id: "big-3", 
+                            title: "Big 3 Critical Illness", 
+                            desc: "Specialized high-value protection focusing exclusively on the top three health threats: Cancer, Heart Attack, and Stroke.",
+                            benefits: ["Full 100% payout for any of the 3 conditions", "Coverage options from S$50k to S$250k", "Highly affordable premium rates"]
+                          },
+                          { 
+                            id: "term-life", 
+                            title: "Term Life Plus", 
+                            desc: "Ensure your loved ones are protected with high coverage for death and terminal illness. Flexible policy durations to suit your family's needs.",
+                            benefits: ["High coverage up to S$1,500,000", "Simple, instant online questionnaire", "Option to add Total & Permanent Disability (TPD) rider"]
+                          }
+                        ].map((p) => (
+                          <div
+                            key={p.id}
+                            className={`p-5 rounded-2xl border transition-all flex flex-col md:flex-row md:items-center justify-between gap-5 ${
+                              activePlanId === p.id 
+                                ? "border-primary bg-fwd-orange-tint/20 shadow-sm" 
+                                : "border-outline-variant bg-white hover:border-primary/50"
+                            }`}
+                          >
+                            <div className="space-y-2 text-left md:max-w-md">
+                              <h5 className="font-bold text-sm text-on-surface">{p.title}</h5>
+                              <p className="text-[11px] text-on-surface-variant leading-relaxed">{p.desc}</p>
+                              <div className="flex flex-wrap gap-2 pt-1">
+                                {p.benefits.map((b, idx) => (
+                                  <span key={idx} className="bg-surface-container-low text-[9px] text-on-surface-variant px-2 py-0.5 rounded-full border border-outline-variant/30 font-medium">
+                                    ✓ {b}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                            <div className="shrink-0 flex items-center">
+                              <button
+                                onClick={() => {
+                                  setActivePlanId(p.id as any);
+                                  setTriggerModalCounter(prev => prev + 1);
+                                }}
+                                className="w-full md:w-auto bg-primary-container hover:bg-fwd-orange-deep text-white px-5 py-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-xs cursor-pointer hover:scale-[1.02]"
+                              >
+                                <Sparkles className="w-3.5 h-3.5" />
+                                Get Quote
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-outline-variant/30 text-xs">
+                      <div className="p-4 bg-fwd-orange-tint/40 border border-primary-container/10 rounded-xl space-y-1">
+                        <h4 className="font-bold text-primary text-xs">✓ Fast Claims Approval</h4>
+                        <p className="text-on-surface-variant text-[11px]">Claims are checked instantly via standard photo uploads.</p>
+                      </div>
+                      <div className="p-4 bg-fwd-orange-tint/40 border border-primary-container/10 rounded-xl space-y-1">
+                        <h4 className="font-bold text-primary text-xs">✓ SDIC Protected</h4>
+                        <p className="text-on-surface-variant text-[11px]">Automatic sum coverage protection under statutory terms.</p>
+                      </div>
                     </div>
                   </div>
-                </div>
+                )}
+
+                {selectedQuoteCategory === "home-maid" && (
+                  <div className="bg-white rounded-2xl border border-outline-variant p-8 md:p-10 shadow-md space-y-6 text-left animate-in fade-in duration-300">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-fwd-orange-tint text-primary-container flex items-center justify-center">
+                        <Home className="w-5 h-5 text-primary" />
+                      </div>
+                      <div>
+                        <span className="text-[10px] uppercase font-extrabold text-primary tracking-wider">Assurance Categories</span>
+                        <h3 className="text-xl font-extrabold text-on-surface">Home & Maid Protection</h3>
+                      </div>
+                    </div>
+
+                    <p className="text-xs md:text-sm text-on-surface-variant leading-relaxed">
+                      Secure your household, renovate with peace of mind, or protect your domestic helpers. FWD Home & Maid Insurance covers accidents, liability, and physical properties with customizable, easy-to-understand protection terms.
+                    </p>
+
+                    <div className="space-y-4 pt-2">
+                      <h4 className="font-bold text-xs text-on-surface uppercase tracking-wider">Available Home & Maid Plans:</h4>
+                      <div className="space-y-4">
+                        {[
+                          { 
+                            id: "home-shield", 
+                            title: "FWD Home Shield", 
+                            desc: "Complete coverage for home renovations, contents, and appliances up to S$150,000. Includes free 24/7 home emergency assistance.",
+                            benefits: ["Covers home contents & renovations", "Free emergency plumbing & electrical help", "Alternative accommodation support"] 
+                          },
+                          { 
+                            id: "maid-shield", 
+                            title: "FWD Maid Shield", 
+                            desc: "Mandatory Ministry of Manpower (MOM) medical insurance for your helper with coverage up to S$60,000, daily hospital allowances, and liability protection.",
+                            benefits: ["Meets legal MOM guidelines", "S$60,000 hospitalization cover", "Daily helper hospital allowance"]
+                          }
+                        ].map((p) => (
+                          <div
+                            key={p.id}
+                            className="p-5 rounded-2xl border border-outline-variant bg-white hover:border-primary/50 transition-all flex flex-col md:flex-row md:items-center justify-between gap-5"
+                          >
+                            <div className="space-y-2 text-left md:max-w-md">
+                              <h5 className="font-bold text-sm text-on-surface">{p.title}</h5>
+                              <p className="text-[11px] text-on-surface-variant leading-relaxed">{p.desc}</p>
+                              <div className="flex flex-wrap gap-2 pt-1">
+                                {p.benefits.map((b, idx) => (
+                                  <span key={idx} className="bg-surface-container-low text-[9px] text-on-surface-variant px-2 py-0.5 rounded-full border border-outline-variant/30 font-medium">
+                                    ✓ {b}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                            <div className="shrink-0 flex items-center">
+                              <button
+                                onClick={() => {
+                                  setCurrentView("portal");
+                                  showNotification(`Redirected to Customer Portal! Manage or renew ${p.title} policies easily.`);
+                                  window.scrollTo({ top: 0, behavior: "smooth" });
+                                }}
+                                className="w-full md:w-auto bg-primary-container hover:bg-fwd-orange-deep text-white px-5 py-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-xs cursor-pointer hover:scale-[1.02]"
+                              >
+                                <ExternalLink className="w-3.5 h-3.5" />
+                                Renew Plan
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="p-4 bg-fwd-orange-tint/40 border border-primary-container/15 rounded-xl flex flex-col md:flex-row items-center justify-between gap-4">
+                      <div>
+                        <h4 className="font-bold text-xs text-primary">Need Customized General Assistance?</h4>
+                        <p className="text-[11px] text-on-surface-variant">Ask our Faith AI Chatbot or submit support requests in the help dashboard.</p>
+                      </div>
+                      <button
+                        onClick={() => {
+                          setCurrentView("support");
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }}
+                        className="bg-primary-container hover:bg-fwd-orange-deep text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer shadow-xs"
+                      >
+                        Help Portal
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {selectedQuoteCategory === "motor-car" && (
+                  <div className="bg-white rounded-2xl border border-outline-variant p-8 md:p-10 shadow-md space-y-6 text-left animate-in fade-in duration-300">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-fwd-orange-tint text-primary-container flex items-center justify-center">
+                        <Car className="w-5 h-5 text-primary" />
+                      </div>
+                      <div>
+                        <span className="text-[10px] uppercase font-extrabold text-primary tracking-wider">Assurance Categories</span>
+                        <h3 className="text-xl font-extrabold text-on-surface">Motor & Car Insurance</h3>
+                      </div>
+                    </div>
+
+                    <p className="text-xs md:text-sm text-on-surface-variant leading-relaxed">
+                      Hit the road with total confidence. FWD Motor Insurance guarantees maximum protection for you, your passengers, and your vehicle. Choose between Comprehensive or Third Party Only (TPO) coverage.
+                    </p>
+
+                    <div className="space-y-4 pt-2">
+                      <h4 className="font-bold text-xs text-on-surface uppercase tracking-wider">Available Motor Plans:</h4>
+                      <div className="space-y-4">
+                        {[
+                          { 
+                            id: "comprehensive-car", 
+                            title: "Comprehensive Car Protection", 
+                            desc: "Complete coverage for vehicle damage, passenger injury, and third-party liabilities with lifetime No Claims Discount (NCD) guarantee.",
+                            benefits: ["Lifetime 50% NCD guarantee", "Repair at any workshop of choice", "24/7 towing and roadside help"] 
+                          },
+                          { 
+                            id: "tpo-car", 
+                            title: "Third Party Only (TPO) Motor", 
+                            desc: "Essential economical coverage protecting against third-party injuries and third-party property damage. Seamless, paperless online processing.",
+                            benefits: ["Extremely affordable premiums", "Covers legal damage fee obligations", "Quick digital claim clearance"]
+                          }
+                        ].map((p) => (
+                          <div
+                            key={p.id}
+                            className="p-5 rounded-2xl border border-outline-variant bg-white hover:border-primary/50 transition-all flex flex-col md:flex-row md:items-center justify-between gap-5"
+                          >
+                            <div className="space-y-2 text-left md:max-w-md">
+                              <h5 className="font-bold text-sm text-on-surface">{p.title}</h5>
+                              <p className="text-[11px] text-on-surface-variant leading-relaxed">{p.desc}</p>
+                              <div className="flex flex-wrap gap-2 pt-1">
+                                {p.benefits.map((b, idx) => (
+                                  <span key={idx} className="bg-surface-container-low text-[9px] text-on-surface-variant px-2 py-0.5 rounded-full border border-outline-variant/30 font-medium">
+                                    ✓ {b}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                            <div className="shrink-0 flex items-center">
+                              <button
+                                onClick={() => {
+                                  setCurrentView("portal");
+                                  showNotification(`Redirected to Customer Portal! Manage or renew your ${p.title} policies instantly.`);
+                                  window.scrollTo({ top: 0, behavior: "smooth" });
+                                }}
+                                className="w-full md:w-auto bg-primary-container hover:bg-fwd-orange-deep text-white px-5 py-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-xs cursor-pointer hover:scale-[1.02]"
+                              >
+                                <ExternalLink className="w-3.5 h-3.5" />
+                                Renew Plan
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="p-4 bg-fwd-orange-tint/40 border border-primary-container/15 rounded-xl flex flex-col md:flex-row items-center justify-between gap-4">
+                      <div>
+                        <h4 className="font-bold text-xs text-primary">Policy Expiring? Quick Car Renewal</h4>
+                        <p className="text-[11px] text-on-surface-variant">Submit your policy renewal or request quotes via the customer portal.</p>
+                      </div>
+                      <button
+                        onClick={() => {
+                          setCurrentView("portal");
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }}
+                        className="bg-primary-container hover:bg-fwd-orange-deep text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer shadow-xs"
+                      >
+                        Renew Policy
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {selectedQuoteCategory === "travel" && (
+                  <div className="bg-white rounded-2xl border border-outline-variant p-8 md:p-10 shadow-md space-y-6 text-left animate-in fade-in duration-300">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-fwd-orange-tint text-primary-container flex items-center justify-center">
+                        <Plane className="w-5 h-5 text-primary" />
+                      </div>
+                      <div>
+                        <span className="text-[10px] uppercase font-extrabold text-primary tracking-wider">Assurance Categories</span>
+                        <h3 className="text-xl font-extrabold text-on-surface">Travel Cover Insurance</h3>
+                      </div>
+                    </div>
+
+                    <p className="text-xs md:text-sm text-on-surface-variant leading-relaxed">
+                      Travel worldwide without worries. FWD Travel Cover covers flight delays, baggage losses, medical expenses, and adventure activities (like scuba diving and snow sports) so you can focus on making memories.
+                    </p>
+
+                    <div className="space-y-4 pt-2">
+                      <h4 className="font-bold text-xs text-on-surface uppercase tracking-wider">Available Travel Plans:</h4>
+                      <div className="space-y-4">
+                        {[
+                          { 
+                            id: "travel", 
+                            title: "Travel Cover Insurance", 
+                            desc: "Complete worldwide travel protection covering flight delays, medical emergency expenses, baggage loss, and adventurous activities.",
+                            benefits: ["Unlimited medical evacuation support", "Instant PayNow cashout for flight delays > 6 hrs", "Optional COVID-19 coverage add-on"] 
+                          }
+                        ].map((p) => (
+                          <div
+                            key={p.id}
+                            className={`p-5 rounded-2xl border transition-all flex flex-col md:flex-row md:items-center justify-between gap-5 ${
+                              activePlanId === "travel" 
+                                ? "border-primary bg-fwd-orange-tint/20 shadow-sm" 
+                                : "border-outline-variant bg-white hover:border-primary/50"
+                            }`}
+                          >
+                            <div className="space-y-2 text-left md:max-w-md">
+                              <h5 className="font-bold text-sm text-on-surface">{p.title}</h5>
+                              <p className="text-[11px] text-on-surface-variant leading-relaxed">{p.desc}</p>
+                              <div className="flex flex-wrap gap-2 pt-1">
+                                {p.benefits.map((b, idx) => (
+                                  <span key={idx} className="bg-surface-container-low text-[9px] text-on-surface-variant px-2 py-0.5 rounded-full border border-outline-variant/30 font-medium">
+                                    ✓ {b}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                            <div className="shrink-0 flex items-center">
+                              <button
+                                onClick={() => {
+                                  setActivePlanId("travel");
+                                  setTriggerModalCounter(prev => prev + 1);
+                                }}
+                                className="w-full md:w-auto bg-primary-container hover:bg-fwd-orange-deep text-white px-5 py-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-xs cursor-pointer hover:scale-[1.02]"
+                              >
+                                <Sparkles className="w-3.5 h-3.5" />
+                                Get Quote
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-outline-variant/30 text-xs">
+                      <div className="p-4 bg-fwd-orange-tint/40 border border-primary-container/10 rounded-xl space-y-1">
+                        <h4 className="font-bold text-primary text-xs">✓ Instant Flight Delays Payout</h4>
+                        <p className="text-on-surface-variant text-[11px]">Flight delays over 6 hours are paid instantly to your bank via PayNow.</p>
+                      </div>
+                      <div className="p-4 bg-fwd-orange-tint/40 border border-primary-container/10 rounded-xl space-y-1">
+                        <h4 className="font-bold text-primary text-xs">✓ Adventure Sports Cover</h4>
+                        <p className="text-on-surface-variant text-[11px]">No extra charges for scuba diving, snowboarding, or hiking.</p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                
               </div>
 
-              {/* Quotes Calculator widget column */}
-              <div>
-                <QuoteWidget 
-                  onSuccess={(q) => showNotification(`Saved Quote ${q.id} to your Portal account!`)} 
-                  setCurrentView={setCurrentView}
-                />
-              </div>
+              <QuoteWidget 
+                selectedPlanId={activePlanId}
+                triggerModalCounter={triggerModalCounter}
+                onPlanSelect={(planId) => {
+                  setActivePlanId(planId);
+                  if (planId === "travel") {
+                    setSelectedQuoteCategory("travel");
+                  } else {
+                    setSelectedQuoteCategory("life-health");
+                  }
+                }}
+                onSuccess={(q) => {
+                  if (q.isCheckout) {
+                    showNotification(`Purchase successful! Policy ${q.id} has been activated in your Portal.`);
+                  } else {
+                    showNotification(`Saved Quote ${q.id} to your Portal account!`);
+                  }
+                }}
+                setCurrentView={setCurrentView}
+              />
             </div>
           </section>
         )}

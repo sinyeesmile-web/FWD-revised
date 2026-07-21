@@ -26,22 +26,6 @@ export default function Header({ currentView, setCurrentView, openLoginModal }: 
 
   return (
     <header className="sticky top-0 z-50 bg-white border-b border-outline-variant shadow-sm">
-      {/* Top Banner Alert */}
-      <div className="bg-surface-container-high py-2 px-4 text-center">
-        <div className="max-w-[1280px] mx-auto flex items-center justify-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-primary-container animate-pulse" />
-          <p className="text-xs font-semibold text-on-surface-variant leading-tight">
-            Exciting news! Starting 1 October 2025, we'll be enhancing our Customer Portal.{" "}
-            <button 
-              onClick={() => handleNavClick("support")}
-              className="text-primary hover:underline font-bold"
-            >
-              Learn more
-            </button>
-          </p>
-        </div>
-      </div>
-
       <nav className="flex justify-between items-center w-full px-6 lg:px-20 h-20 max-w-[1280px] mx-auto">
         <div className="flex items-center gap-8">
           {/* Brand Logo */}

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Upload, CheckCircle, Clock, AlertTriangle, Search, Landmark, FileText, ArrowRight, ShieldCheck } from "lucide-react";
+import { Upload, CheckCircle, Clock, AlertTriangle, Search, Landmark, FileText, ArrowRight, ShieldCheck, Phone, ShieldAlert } from "lucide-react";
 import { ClaimRequest, ClaimResponse } from "../types";
 
 export default function ClaimsPortal() {
@@ -140,8 +140,53 @@ export default function ClaimsPortal() {
   );
 
   return (
-    <div className="bg-white rounded-2xl border border-outline-variant shadow-xl overflow-hidden max-w-[1280px] mx-auto">
-      {/* Portal Header tabs */}
+    <div className="max-w-[1280px] mx-auto space-y-10 animate-in fade-in duration-300 text-left">
+      {/* Claims Center Header */}
+      <div className="text-center space-y-3">
+        <span className="bg-primary-container/10 text-primary-container text-[11.5px] font-extrabold tracking-wider uppercase px-3.5 py-1 rounded-full border border-primary-container/10 inline-block">
+          Claims Center
+        </span>
+        <h2 className="text-3xl font-extrabold text-on-surface tracking-tight">
+          Submit & Track Your Claims
+        </h2>
+        <p className="text-xs md:text-sm text-on-surface-variant max-w-2xl mx-auto leading-relaxed">
+          Need to submit or check on a claim? We keep things remarkably simple when the going gets tough. FWD Singapore supports fast digital claims processing for all coverage categories with step-by-step assistance.
+        </p>
+      </div>
+
+      {/* Overview Cards (Checklist, Speed & Hotlines) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="p-6 bg-white border border-outline-variant rounded-2xl shadow-sm space-y-4 text-left">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-4 h-4" />
+            </div>
+            <h4 className="font-bold text-xs uppercase tracking-wider text-on-surface">Claims Checklist & Speed</h4>
+          </div>
+          <ul className="text-xs text-on-surface-variant space-y-2.5 leading-relaxed text-left">
+            <li>• <strong className="text-on-surface">Snap & upload</strong>: Upload clear photos of medical invoices, receipts, or accident reports.</li>
+            <li>• <strong className="text-on-surface">PayNow cashout</strong>: Approved claims are credited directly to your bank account via PayNow.</li>
+            <li>• <strong className="text-on-surface">Live tracking</strong>: Check the active status of your claim anytime in the tracker tab below.</li>
+          </ul>
+        </div>
+
+        <div className="p-6 bg-white border border-outline-variant rounded-2xl shadow-sm space-y-4 text-left">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-red-50 text-red-500 flex items-center justify-center shrink-0">
+              <Phone className="w-4 h-4 text-red-500" />
+            </div>
+            <h4 className="font-bold text-xs uppercase tracking-wider text-on-surface">24/7 Emergency Hotline Assistance</h4>
+          </div>
+          <ul className="text-xs text-on-surface-variant space-y-2.5 leading-relaxed text-left">
+            <li>• <strong className="text-on-surface">Accident Support</strong>: Emergency towing call hotline at <span className="font-semibold text-primary">+65 6820 8888</span>.</li>
+            <li>• <strong className="text-on-surface">Overseas Medical Emergency</strong>: Hotline at <span className="font-semibold text-primary">+65 6535 1811</span> (24 Hours).</li>
+            <li>• <strong className="text-on-surface">Faith AI Help</strong>: Need help? Click the chat drawer at the bottom right to talk to Faith.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div className="bg-white rounded-2xl border border-outline-variant shadow-xl overflow-hidden max-w-[1280px] mx-auto">
+        {/* Portal Header tabs */}
       <div className="border-b border-outline-variant flex bg-surface-container-low">
         <button
           onClick={() => {
@@ -506,5 +551,6 @@ export default function ClaimsPortal() {
         )}
       </div>
     </div>
+  </div>
   );
 }

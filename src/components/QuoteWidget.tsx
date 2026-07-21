@@ -1,14 +1,19 @@
 import React, { useState } from "react";
-import { ArrowRight, Calculator, Check, Shield, Info, ArrowLeft, Heart, Sparkles } from "lucide-react";
+import { ArrowRight, Calculator, Check, Shield, Info, ArrowLeft, Heart, Sparkles, Plane, CreditCard, Lock, Smartphone } from "lucide-react";
 import { PlanType, QuoteRequest, QuoteResponse } from "../types";
 
 interface QuoteWidgetProps {
   onSuccess: (quote: any) => void;
   setCurrentView: (view: string) => void;
+  selectedPlanId?: PlanType;
+  onPlanSelect?: (planId: PlanType) => void;
+  triggerModalCounter?: number;
 }
 
-export default function QuoteWidget({ onSuccess, setCurrentView }: QuoteWidgetProps) {
-  const [selectedPlan, setSelectedPlan] = useState<PlanType>("critical-illness");
+export default function QuoteWidget({ onSuccess, setCurrentView, selectedPlanId, onPlanSelect, triggerModalCounter }: QuoteWidgetProps) {
+  const [selectedPlanState, setSelectedPlanState] = useState<PlanType>("critical-illness");
+  const selectedPlan = selectedPlanId !== undefined ? selectedPlanId : selectedPlanState;
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [step, setStep] = useState(1);
 
@@ -23,6 +28,14 @@ export default function QuoteWidget({ onSuccess, setCurrentView }: QuoteWidgetPr
   const [loading, setLoading] = useState(false);
   const [quoteResult, setQuoteResult] = useState<QuoteResponse | null>(null);
 
+  // Checkout state inputs
+  const [paymentMethod, setPaymentMethod] = useState<"card" | "paynow">("card");
+  const [cardNumber, setCardNumber] = useState<string>("");
+  const [cardExpiry, setCardExpiry] = useState<string>("");
+  const [cardCvv, setCardCvv] = useState<string>("");
+  const [cardName, setCardName] = useState<string>("");
+  const [checkoutLoading, setCheckoutLoading] = useState<boolean>(false);
+
   const plans = [
     { id: "critical-illness", title: "Critical Illness Insurance", limits: [50000, 300000], defaultCover: 150000, suffix: "coverage" },
     { id: "big-3", title: "Big 3 Critical Illness", limits: [50000, 250000], defaultCover: 100000, suffix: "coverage" },
@@ -30,8 +43,32 @@ export default function QuoteWidget({ onSuccess, setCurrentView }: QuoteWidgetPr
     { id: "travel", title: "Travel Insurance", limits: [3, 90], defaultCover: 7, suffix: "days duration" },
   ];
 
+  // Keep inputs synchronized with props if controlled
+  React.useEffect(() => {
+    const activeId = selectedPlanId || selectedPlanState;
+    const plan = plans.find((p) => p.id === activeId);
+    if (plan) {
+      if (activeId === "travel") {
+        setDurationYears(7);
+      } else {
+        setCoverageAmount(plan.defaultCover);
+        setDurationYears(10);
+      }
+    }
+  }, [selectedPlanId]);
+
+  React.useEffect(() => {
+    if (triggerModalCounter !== undefined && triggerModalCounter > 0) {
+      openQuoteModal();
+    }
+  }, [triggerModalCounter]);
+
   const handlePlanSelect = (id: PlanType) => {
-    setSelectedPlan(id);
+    if (onPlanSelect) {
+      onPlanSelect(id);
+    } else {
+      setSelectedPlanState(id);
+    }
     const plan = plans.find((p) => p.id === id);
     if (plan) {
       if (id === "travel") {
@@ -47,6 +84,11 @@ export default function QuoteWidget({ onSuccess, setCurrentView }: QuoteWidgetPr
     setIsModalOpen(true);
     setStep(1);
     setQuoteResult(null);
+    setCardNumber("");
+    setCardExpiry("");
+    setCardCvv("");
+    setCardName("");
+    setPaymentMethod("card");
   };
 
   const handleCalculate = async (e: React.FormEvent) => {
@@ -102,46 +144,98 @@ export default function QuoteWidget({ onSuccess, setCurrentView }: QuoteWidgetPr
     setCurrentView("portal"); // Switch to customer portal so they can see their saved quotes!
   };
 
+  const handleCheckoutSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setCheckoutLoading(true);
+    
+    setTimeout(() => {
+      setCheckoutLoading(false);
+      
+      const activePlan = plans.find(p => p.id === selectedPlan);
+      const policyNo = "POL-" + Math.floor(100000 + Math.random() * 900000);
+      
+      const newPolicy = {
+        policyNo: policyNo,
+        type: activePlan?.title || selectedPlan,
+        status: "Active",
+        renewPremium: selectedPlan === "travel" 
+          ? (quoteResult?.premium || 50) 
+          : (quoteResult?.annualPremium || 300),
+        expiryDate: selectedPlan === "travel" 
+          ? `In ${durationYears} days` 
+          : `${new Date().getDate()} ${new Date().toLocaleString('default', { month: 'long' })} ${new Date().getFullYear() + 1}`,
+        sumAssured: selectedPlan === "travel" 
+          ? "Multi-Trip Cover" 
+          : `S$${coverageAmount.toLocaleString()}`
+      };
+
+      const activePolicies = JSON.parse(localStorage.getItem("fwd_active_policies") || "[]");
+      localStorage.setItem("fwd_active_policies", JSON.stringify([newPolicy, ...activePolicies]));
+      
+      setIsModalOpen(false);
+      onSuccess({ id: policyNo, isCheckout: true }); 
+      setCurrentView("portal"); 
+    }, 1500);
+  };
+
   const activePlanInfo = plans.find((p) => p.id === selectedPlan);
 
+  const planDetails = {
+    "critical-illness": {
+      category: "Life & Health",
+      title: "Critical Illness Insurance",
+      description: "Covers late-stage severe illnesses with full lump-sum payouts.",
+      coverageLabel: "Default Coverage: S$150,000",
+      features: [
+        "100% payout for covered illnesses",
+        "No medical screening required",
+        "Add-on premium waiver options"
+      ],
+      icon: Heart
+    },
+    "big-3": {
+      category: "Life & Health",
+      title: "Big 3 Critical Illness",
+      description: "High-value coverage for Cancer, Heart Attack, and Stroke.",
+      coverageLabel: "Default Coverage: S$100,000",
+      features: [
+        "Focus on the top 3 critical conditions",
+        "Highly affordable monthly premiums",
+        "Instant approval questionnaire"
+      ],
+      icon: Shield
+    },
+    "term-life": {
+      category: "Life & Health",
+      title: "Term Life Plus",
+      description: "Ensure your loved ones are protected with high death coverage.",
+      coverageLabel: "Default Coverage: S$500,000",
+      features: [
+        "High payout up to S$1.5 million",
+        "Flexible term periods",
+        "Includes Terminal Illness coverage"
+      ],
+      icon: Sparkles
+    },
+    "travel": {
+      category: "Travel Cover",
+      title: "Travel Cover Insurance",
+      description: "World-class protection covering flight delays and medical emergencies.",
+      coverageLabel: "Default Duration: 7 days",
+      features: [
+        "Unlimited emergency medical evacuation",
+        "Baggage delay & trip cancellation cover",
+        "Includes active sports & hiking"
+      ],
+      icon: Plane
+    }
+  };
+
+  const details = planDetails[selectedPlan as keyof typeof planDetails] || planDetails["critical-illness"];
+  const PlanIcon = details.icon;
+
   return (
-    <div className="bg-white p-6 md:p-8 rounded-2xl shadow-2xl w-full max-w-md border border-outline-variant">
-      <h2 className="text-xl md:text-2xl font-bold text-on-surface mb-6 font-sans flex items-center gap-2">
-        Trending plans
-        <span className="bg-fwd-orange-tint text-primary-container text-[11px] font-extrabold px-2 py-0.5 rounded-full border border-primary-container/15">
-          HOT
-        </span>
-      </h2>
-
-      <div className="space-y-3">
-        {plans.map((p) => (
-          <button
-            key={p.id}
-            onClick={() => handlePlanSelect(p.id as PlanType)}
-            className={`w-full flex items-center justify-between p-4 border rounded-xl transition-all duration-200 text-left cursor-pointer group ${
-              selectedPlan === p.id
-                ? "border-primary bg-fwd-orange-tint text-primary"
-                : "border-outline-variant hover:border-primary hover:bg-fwd-orange-tint/40 text-on-surface"
-            }`}
-          >
-            <span className="font-bold text-sm tracking-tight">{p.title}</span>
-            <ArrowRight
-              className={`w-4 h-4 text-primary group-hover:translate-x-1 transition-transform ${
-                selectedPlan === p.id ? "translate-x-1" : ""
-              }`}
-            />
-          </button>
-        ))}
-      </div>
-
-      <button
-        onClick={openQuoteModal}
-        className="w-full mt-6 bg-primary-container hover:bg-fwd-orange-deep text-white py-4 rounded-xl font-bold hover:scale-[1.01] transition-all shadow-lg hover:shadow-primary-container/20 flex items-center justify-center gap-2 cursor-pointer text-sm"
-      >
-        <Calculator className="w-5 h-5" />
-        Get a quote
-      </button>
-
+    <>
       {/* Quote Stepper Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[200] flex items-center justify-center p-4">
@@ -165,12 +259,14 @@ export default function QuoteWidget({ onSuccess, setCurrentView }: QuoteWidgetPr
             </div>
 
             {/* Stepper Status Bar */}
-            <div className="bg-surface-container-low px-6 py-2 flex items-center justify-between border-b border-outline-variant text-[11px] font-semibold text-on-surface-variant">
-              <span className={step >= 1 ? "text-primary font-bold" : ""}>1. Parameters</span>
-              <span className="text-outline-variant">➔</span>
-              <span className={step >= 2 ? "text-primary font-bold" : ""}>2. Coverage Details</span>
-              <span className="text-outline-variant">➔</span>
-              <span className={step >= 3 ? "text-primary font-bold" : ""}>3. Premium Summary</span>
+            <div className="bg-surface-container-low px-6 py-2 flex items-center justify-between border-b border-outline-variant text-[10px] sm:text-[11px] font-semibold text-on-surface-variant gap-0.5">
+              <span className={step >= 1 ? "text-primary font-bold" : ""}>1. Inputs</span>
+              <span className="text-outline-variant text-[8px] sm:text-[9px]">➔</span>
+              <span className={step >= 2 ? "text-primary font-bold" : ""}>2. Coverage</span>
+              <span className="text-outline-variant text-[8px] sm:text-[9px]">➔</span>
+              <span className={step >= 3 ? "text-primary font-bold" : ""}>3. Summary</span>
+              <span className="text-outline-variant text-[8px] sm:text-[9px]">➔</span>
+              <span className={step >= 4 ? "text-primary font-bold" : ""}>4. Checkout</span>
             </div>
 
             {/* Form */}
@@ -440,20 +536,233 @@ export default function QuoteWidget({ onSuccess, setCurrentView }: QuoteWidgetPr
                     </div>
                   </div>
 
-                  <div className="pt-4 flex flex-col sm:flex-row gap-2">
+                  <div className="pt-4 space-y-3">
                     <button
                       type="button"
-                      onClick={() => setStep(2)}
-                      className="border border-outline-variant text-on-surface-variant px-5 py-2.5 rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer hover:bg-surface-container-low sm:flex-1"
+                      onClick={() => setStep(4)}
+                      className="w-full bg-primary hover:bg-fwd-orange-deep text-white py-3 px-5 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-lg hover:shadow-primary/20 hover:scale-[1.01] transition-all"
                     >
-                      <ArrowLeft className="w-4 h-4" /> Recalculate
+                      <CreditCard className="w-4.5 h-4.5 animate-bounce" />
+                      Buy Now
                     </button>
+                    
                     <button
                       type="button"
                       onClick={saveToPortal}
-                      className="bg-primary-container hover:bg-fwd-orange-deep text-white px-5 py-2.5 rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-md sm:flex-1 animate-pulse"
+                      className="w-full border-2 border-primary hover:bg-fwd-orange-tint/20 text-primary py-2.5 px-5 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all"
                     >
-                      <Heart className="w-4 h-4" /> Save & Access Portal
+                      <Heart className="w-4 h-4" />
+                      Save & Access Portal
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setStep(2)}
+                      className="w-full text-on-surface-variant hover:text-primary hover:underline py-1 rounded-lg font-bold text-xs flex items-center justify-center gap-1 cursor-pointer transition-all"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" /> Recalculate parameters
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {step === 4 && quoteResult && (
+                <div className="space-y-4 animate-in fade-in duration-300">
+                  <div className="bg-surface-container-low p-4 rounded-xl border border-outline-variant text-xs space-y-2">
+                    <div className="flex justify-between font-bold text-on-surface">
+                      <span>Plan Selected:</span>
+                      <span className="text-primary">{activePlanInfo?.title}</span>
+                    </div>
+                    <div className="flex justify-between text-on-surface-variant">
+                      <span>Coverage Level:</span>
+                      <span>
+                        {selectedPlan === "travel" ? "Multi-Trip Cover" : `S$${coverageAmount.toLocaleString()}`}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-on-surface-variant">
+                      <span>Age & Gender:</span>
+                      <span>{age} years ({gender})</span>
+                    </div>
+                    <div className="border-t border-outline-variant/30 pt-2 flex justify-between font-extrabold text-sm text-on-surface">
+                      <span>Total Amount Due:</span>
+                      <span className="text-primary text-base">
+                        S$
+                        {selectedPlan === "travel" 
+                          ? quoteResult.premium?.toFixed(2) 
+                          : quoteResult.monthlyPremium?.toFixed(2)}
+                        <span className="text-[10px] text-outline font-normal">
+                          {selectedPlan === "travel" ? " once" : "/mo"}
+                        </span>
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Payment Method Selector */}
+                  <div>
+                    <label className="block text-xs font-bold text-on-surface-variant mb-1.5">
+                      Payment Method
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setPaymentMethod("card")}
+                        className={`py-2 px-3 text-xs font-bold border rounded-lg flex items-center justify-center gap-1.5 cursor-pointer ${
+                          paymentMethod === "card"
+                            ? "border-primary bg-fwd-orange-tint text-primary"
+                            : "border-outline-variant hover:bg-surface-container-low text-on-surface-variant"
+                        }`}
+                      >
+                        <CreditCard className="w-4 h-4" />
+                        Credit / Debit Card
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPaymentMethod("paynow")}
+                        className={`py-2 px-3 text-xs font-bold border rounded-lg flex items-center justify-center gap-1.5 cursor-pointer ${
+                          paymentMethod === "paynow"
+                            ? "border-primary bg-fwd-orange-tint text-primary"
+                            : "border-outline-variant hover:bg-surface-container-low text-on-surface-variant"
+                        }`}
+                      >
+                        <Smartphone className="w-4 h-4" />
+                        PayNow QR
+                      </button>
+                    </div>
+                  </div>
+
+                  {paymentMethod === "card" ? (
+                    <div className="space-y-3">
+                      <div>
+                        <label className="block text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">
+                          Cardholder Name
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={cardName}
+                          onChange={(e) => setCardName(e.target.value)}
+                          placeholder="Sin Yee"
+                          className="w-full border border-outline-variant rounded-lg px-3 py-2 text-xs focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">
+                          Card Number
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={cardNumber}
+                          onChange={(e) => {
+                            // Simple format spacing
+                            const v = e.target.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+                            const matches = v.match(/\d{4,16}/g);
+                            const match = matches && matches[0] || '';
+                            const parts = [];
+                            for (let i = 0, len = match.length; i < len; i += 4) {
+                              parts.push(match.substring(i, i + 4));
+                            }
+                            if (parts.length > 0) {
+                              setCardNumber(parts.join(' '));
+                            } else {
+                              setCardNumber(v);
+                            }
+                          }}
+                          placeholder="4512 3456 7890 1234"
+                          maxLength={19}
+                          className="w-full border border-outline-variant rounded-lg px-3 py-2 text-xs focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none"
+                        />
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">
+                            Expiry (MM/YY)
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={cardExpiry}
+                            onChange={(e) => {
+                              const val = e.target.value.replace(/\D/g, "");
+                              if (val.length <= 2) {
+                                setCardExpiry(val);
+                              } else {
+                                setCardExpiry(`${val.slice(0, 2)}/${val.slice(2, 4)}`);
+                              }
+                            }}
+                            placeholder="12/28"
+                            maxLength={5}
+                            className="w-full border border-outline-variant rounded-lg px-3 py-2 text-xs focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none text-center"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-1">
+                            Security Code (CVV)
+                          </label>
+                          <input
+                            type="password"
+                            required
+                            value={cardCvv}
+                            onChange={(e) => setCardCvv(e.target.value.replace(/\D/g, "").slice(0, 3))}
+                            placeholder="•••"
+                            maxLength={3}
+                            className="w-full border border-outline-variant rounded-lg px-3 py-2 text-xs focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none text-center"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="bg-surface-container-low p-4 rounded-xl border border-outline-variant flex flex-col items-center justify-center space-y-3 py-6">
+                      <div className="w-32 h-32 bg-white p-2 rounded-xl border border-outline-variant/60 flex items-center justify-center relative shadow-sm">
+                        {/* Generates a stylized look for PayNow QR code */}
+                        <div className="absolute inset-2 border-2 border-primary/20 flex flex-col items-center justify-center p-2 rounded">
+                          <div className="w-full h-1 bg-primary/40 animate-bounce mb-2" />
+                          <div className="grid grid-cols-5 gap-1 w-full opacity-60">
+                            {Array.from({ length: 25 }).map((_, i) => (
+                              <div key={i} className={`h-2 rounded-[1px] ${(i % 3 === 0 || i % 4 === 1) ? "bg-primary" : "bg-neutral-200"}`} />
+                            ))}
+                          </div>
+                        </div>
+                        <span className="absolute bottom-1 bg-primary text-white text-[8px] font-black px-1.5 py-0.5 rounded uppercase tracking-wider">
+                          PayNow
+                        </span>
+                      </div>
+                      <p className="text-[10px] text-on-surface-variant text-center max-w-xs">
+                        Scan the QR code with any mobile banking app (DBS, OCBC, UOB) to authorize instant checkout.
+                      </p>
+                    </div>
+                  )}
+
+                  <div className="bg-neutral-50 p-3 rounded-lg border border-outline-variant/40 flex items-center justify-center gap-1.5 text-outline text-[10px]">
+                    <Lock className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>Secure 256-Bit SSL Encrypted checkout</span>
+                  </div>
+
+                  <div className="pt-2 flex justify-between gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setStep(3)}
+                      className="border border-outline-variant text-on-surface-variant px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-1 cursor-pointer hover:bg-surface-container-low"
+                    >
+                      <ArrowLeft className="w-4 h-4" /> Back
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleCheckoutSubmit}
+                      disabled={checkoutLoading || (paymentMethod === "card" && (!cardName || cardNumber.length < 15 || cardExpiry.length < 5 || cardCvv.length < 3))}
+                      className="flex-1 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-md"
+                    >
+                      {checkoutLoading ? (
+                        <>
+                          <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                          Processing...
+                        </>
+                      ) : (
+                        <>
+                          <Lock className="w-3.5 h-3.5" />
+                          {paymentMethod === "card" ? "Pay Now & Activate" : "I've Paid with PayNow"}
+                        </>
+                      )}
                     </button>
                   </div>
                 </div>
@@ -462,6 +771,6 @@ export default function QuoteWidget({ onSuccess, setCurrentView }: QuoteWidgetPr
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }
