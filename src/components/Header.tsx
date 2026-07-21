@@ -15,6 +15,7 @@ export default function Header({ currentView, setCurrentView, openLoginModal }: 
     { id: "quotes", label: "Get Quotes" },
     { id: "claims", label: "Claims Center" },
     { id: "support", label: "Support & FAQs" },
+    { id: "social", label: "Social" },
     { id: "portal", label: "Customer Portal" },
   ];
 

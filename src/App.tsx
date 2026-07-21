@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowRight, Phone, MessageSquare, ShieldAlert, Sparkles, CheckCircle, Info, Landmark, HelpCircle, X, ExternalLink, Heart, Home, Car, Plane, FileText, ShieldCheck, Activity } from "lucide-react";
+import { ArrowRight, Phone, MessageSquare, ShieldAlert, Sparkles, CheckCircle, Info, Landmark, HelpCircle, X, ExternalLink, Heart, Home, Car, Plane, FileText, ShieldCheck, Activity, Users } from "lucide-react";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import CookieBanner from "./components/CookieBanner";
@@ -8,6 +8,8 @@ import ClaimsPortal from "./components/ClaimsPortal";
 import SupportPortal from "./components/SupportPortal";
 import PortalDashboard from "./components/PortalDashboard";
 import ChatFaith from "./components/ChatFaith";
+import SocialHub from "./components/SocialHub";
+import { DiscussionEmbed } from "disqus-react";
 import { PlanType } from "./types";
 
 export default function App() {
@@ -33,12 +35,26 @@ export default function App() {
     setIsLoginModalOpen(false);
   };
 
+  const handleSetCurrentView = (view: string) => {
+    if (view === "social") {
+      setCurrentView("home");
+      setTimeout(() => {
+        const element = document.getElementById("community-forum");
+        if (element) {
+          element.scrollIntoView({ behavior: "smooth" });
+        }
+      }, 150);
+    } else {
+      setCurrentView(view);
+    }
+  };
+
   return (
     <div className="bg-surface text-on-surface font-sans min-h-screen flex flex-col antialiased selection:bg-primary-container selection:text-white">
       {/* Header component */}
       <Header 
         currentView={currentView} 
-        setCurrentView={setCurrentView} 
+        setCurrentView={handleSetCurrentView} 
         openLoginModal={handleOpenLogin} 
       />
 
@@ -306,6 +322,48 @@ export default function App() {
                       </p>
                     </div>
                   </button>
+                </div>
+              </div>
+            </section>
+
+            {/* Community Forum Section */}
+            <section id="community-forum" className="py-20 bg-surface border-t border-outline-variant/30">
+              <div className="max-w-[1280px] mx-auto px-6 lg:px-20">
+                <div className="bg-white p-6 md:p-8 rounded-2xl border border-outline-variant/60 shadow-sm space-y-6">
+                  <div className="flex justify-between items-center border-b border-outline-variant/30 pb-4">
+                    <div className="space-y-1 text-left">
+                      <h3 className="font-extrabold text-lg text-on-surface tracking-tight">Community Forum</h3>
+                      <p className="text-xs text-on-surface-variant">Post questions, leave reviews, or share your thoughts.</p>
+                    </div>
+                    <span className="text-[10px] font-extrabold text-primary bg-fwd-orange-tint px-2.5 py-1 rounded-full border border-primary/10 flex items-center gap-1">
+                      <Users className="w-3.5 h-3.5" />
+                      Live Forum
+                    </span>
+                  </div>
+
+                  <div className="pt-2 min-h-[400px]">
+                    <DiscussionEmbed 
+                      shortname="https-fwd-revised-6yys-vercel-app" 
+                      config={{
+                        url: typeof window !== "undefined" ? window.location.origin + "/social" : "https://fwd-revised-6yys.vercel.app/social",
+                        identifier: "fwd-social-tab-general",
+                        title: "FWD Insurance Community Forum",
+                        language: "Eng",
+                        remoteAuthS3: "",
+                        apiKey: "",
+                        sso: {
+                          name: "SampleNews",
+                          button: "http://example.com/images/samplenews.gif",
+                          icon: "http://example.com/favicon.png",
+                          url: "http://example.com/login/",
+                          logout: "http://example.com/logout/",
+                          profile_url: "http://example.com/profileUrlTemplate/{username}",
+                          width: "800",
+                          height: "400",
+                        }
+                      }} 
+                    />
+                  </div>
                 </div>
               </div>
             </section>
@@ -787,10 +845,17 @@ export default function App() {
             />
           </section>
         )}
+
+        {/* Social Discussion Forum Router */}
+        {currentView === "social" && (
+          <section className="py-6">
+            <SocialHub />
+          </section>
+        )}
       </main>
 
       {/* Footer component */}
-      <Footer setCurrentView={setCurrentView} />
+      <Footer setCurrentView={handleSetCurrentView} />
 
       {/* Cookie consent overlay banner */}
       <CookieBanner />
